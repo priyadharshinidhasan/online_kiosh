@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Birth Certificate</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f3f4f6;
+    }
+
+    header {
+      background: #064e3b;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 24px;
+      position: relative;
+    }
+
+    #lang {
+      position: absolute;
+      right: 20px;
+      top: 15px;
+      padding: 5px;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      margin-top: 20px;
+      border-radius: 10px;
+    }
+
+    img {
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    h2 {
+      margin-top: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 16px;
+    }
+
+    .doc {
+      margin: 10px 0;
+        line-height: 1.6;
+    }
+
+    .voice-btn {
+  margin-left: 80%;
+  padding: 10px 50px;   /* size increase */
+  font-size: 22px;      /* icon bigger */
+  cursor: pointer;
+  background-color: #064e3b; /* green */
+  color: white;
+  border: none;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+.voice-btn:hover {
+  background-color: #047857;
+  transform: scale(1.1);
+}
+
+    button.submit {
+      width: 100%;
+      padding: 12px;
+      background: #064e3b;
+      color: white;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .success {
+      color: green;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    .hero-img {
+  width: 100%;
+  height: 400px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-top: 10px;
+
+  box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+}
+  </style>
+</head>
+
+<body>
+
+<header>
+  <span id="title">Birth Certificate Service</span>
+
+  <select id="lang" onchange="changeLanguage()">
+    <option value="en">English</option>
+    <option value="ta">தமிழ்</option>
+  </select>
+</header>
+
+<div class="container">
+
+  <img src="images/child.jpg" class="hero-img">
+
+  <h2 id="aboutTitle">About Service</h2>
+  <p id="aboutDesc"></p>
+
+  <h2 id="detailsTitle">Enter Details</h2>
+
+  <input type="text" placeholder="Child Name">
+  <input type="text" placeholder="Father Name">
+  <input type="text" placeholder="Mother Name">
+  <input type="date">
+  <input type="text" placeholder="Place of Birth">
+  <input type="email" placeholder="Email">
+
+  <!-- DOCUMENTS -->
+  <h2 id="docTitle">Upload Required Documents</h2>
+
+<!-- DOCUMENT 1 -->
+<div class="doc">
+  <h3 id="doc1Title">Hospital Record</h3>
+  <p id="doc1Desc">
+    This document proves the child was born in a hospital.
+    It includes date, time, and place of birth.
+    Must be issued by a registered hospital authority.
+  </p>
+  <button class="voice-btn" onclick="speakDoc('doc1')">🔊</button>
+  <input type="file">
+</div>
+
+<!-- DOCUMENT 2 -->
+<div class="doc">
+  <h3 id="doc2Title">Parent ID Proof</h3>
+  <p id="doc2Desc">
+    Identity proof of either mother or father is required.
+    It can be Aadhaar, Voter ID, or Driving License.
+    Ensure the document is valid and clear.
+  </p>
+  <button class="voice-btn" onclick="speakDoc('doc2')">🔊</button>
+  <input type="file">
+</div>
+
+<!-- DOCUMENT 3 -->
+<div class="doc">
+  <h3 id="doc3Title">Address Proof</h3>
+  <p id="doc3Desc">
+    Address proof confirms the place of residence.
+    It can be ration card, EB bill, or rental agreement.
+    The address must match application details.
+  </p>
+  <button class="voice-btn" onclick="speakDoc('doc3')">🔊</button>
+  <input type="file">
+</div>
+
+<script>
+
+// ================= DATA =================
+
+let docTexts = {};
+
+const data = {
+  en: {
+    title: "Birth Certificate Service",
+    aboutTitle: "About Service",
+    aboutDesc: "The Birth Certificate is an official document used for legal identification, school admission, and government services. Apply easily through this kiosk system.",
+    detailsTitle: "Enter Details",
+    docTitle: "Upload Required Documents",
+    doc1: "Hospital Record",
+    doc2: "Parent ID Proof",
+    doc3: "Address Proof",
+    success: "Application submitted! Certificate will be emailed within 2 days."
+  },
+
+  ta: {
+    title: "பிறப்பு சான்றிதழ் சேவை",
+    aboutTitle: "சேவை பற்றி",
+    aboutDesc: "பிறப்பு சான்றிதழ் ஒரு முக்கிய அரசு ஆவணம். இது பள்ளி சேர்க்கை மற்றும் அரசு சேவைகளுக்கு தேவையானது.",
+    detailsTitle: "விவரங்களை உள்ளிடவும்",
+    docTitle: "தேவையான ஆவணங்களை பதிவேற்றவும்",
+    doc1: "மருத்துவமனை பதிவு",
+    doc2: "பெற்றோர் அடையாள அட்டை",
+    doc3: "முகவரி சான்று",
+    success: "விண்ணப்பம் வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது! 2 நாட்களில் மின்னஞ்சலில் அனுப்பப்படும்."
+  }
+};
+
+
+// ================= LANGUAGE =================
+
+function changeLanguage(){
+  const lang = document.getElementById("lang").value;
+  const t = data[lang];
+
+  document.getElementById("title").innerText = t.title;
+  document.getElementById("aboutTitle").innerText = t.aboutTitle;
+  document.getElementById("aboutDesc").innerText = t.aboutDesc;
+  document.getElementById("detailsTitle").innerText = t.detailsTitle;
+  document.getElementById("docTitle").innerText = t.docTitle;
+
+  document.getElementById("doc1").innerText = t.doc1;
+  document.getElementById("doc2").innerText = t.doc2;
+  document.getElementById("doc3").innerText = t.doc3;
+
+  docTexts = {
+    doc1: t.doc1,
+    doc2: t.doc2,
+    doc3: t.doc3
+  };
+}
+
+// ================= VOICE =================
+
+function speak(text){
+  const lang = document.getElementById("lang").value === "ta" ? "ta-IN" : "en-IN";
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = lang;
+
+  speechSynthesis.speak(speech);
+}
+
+// ================= SUBMIT =================
+
+function submitForm(){
+  const lang = document.getElementById("lang").value;
+  document.getElementById("msg").innerText = data[lang].success;
+}
+
+// DEFAULT LOAD
+changeLanguage();
+
+function speakDoc(doc){
+
+  const lang = document.getElementById("lang").value;
+
+  let text = "";
+
+  if(doc === "doc1"){
+    text = document.getElementById("doc1Title").innerText + ". " +
+           document.getElementById("doc1Desc").innerText;
+  }
+
+  if(doc === "doc2"){
+    text = document.getElementById("doc2Title").innerText + ". " +
+           document.getElementById("doc2Desc").innerText;
+  }
+
+  if(doc === "doc3"){
+    text = document.getElementById("doc3Title").innerText + ". " +
+           document.getElementById("doc3Desc").innerText;
+  }
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = (lang === "ta") ? "ta-IN" : "en-IN";
+
+  speechSynthesis.speak(speech);
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Kiosk Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial;
+      background: #f3f4f6;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: #064e3b;
+      color: white;
+      padding: 12px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .user-info {
+      font-size: 14px;
+      margin-right: 10px;
+    }
+
+    .logout {
+      background: red;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    /* BANNER */
+    .banner img {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .banner img {
+        height: 140px;
+      }
+    }
+
+    /* TOP BAR */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 15px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .top-left {
+      font-size: 25px;
+      font-weight: bold;
+    }
+
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select {
+      padding: 5px;
+      font-size: 14px;
+    }
+
+    /* VOICE BUTTON */
+    .voice-command-btn {
+      background: linear-gradient(135deg, #073e00, #228002);
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .voice-command-btn.active {
+      background: red;
+      animation: pulseGlow 1s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 10px red; }
+      to { box-shadow: 0 0 20px red; }
+    }
+
+    /* GRID */
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding: 20px; }
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      background: #d1fae5;
+      transform: scale(1.03);
+    }
+
+    .desc {
+      font-size: 13px;
+       text-align: left;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    /* SPEAK BUTTON FIX */
+    .speak-btn {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #064e3b;
+      color: white;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      width: auto;              /* ✅ FIXED */
+      display: inline-block;    /* ✅ FIXED */
+    }
+
+    footer {
+      background: #064e3b;
+      color: white;
+      text-align: center;
+      padding: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo" id="logoText">KIOSK</div>
+
+  <div class="top-right">
+    <span class="user-info" id="userEmail"></span>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="banner">
+  <img src="frontend/images/kiosk.jpg">
+</div>
+
+<div class="top-bar">
+  <div class="top-left" id="selectService">Select Service</div>
+
+  <div class="top-right">
+    <button onclick="startVoiceCommand()" id="voiceCommandBtn" class="voice-command-btn">
+      🎤 Voice
+    </button>
+
+    <select id="lang" onchange="changeLanguage()">
+      <option value="en-IN">English</option>
+      <option value="ta-IN">Tamil</option>
+    </select>
+  </div>
+</div>
+
+<div class="grid"> <div class="card" onclick="go('birth')"> 
+  <h3 id="birthTitle">Birth Certificate</h3> 
+  <p class="desc" id="birthDesc"> Apply for a new birth certificate or download an existing one issued by government authorities. </p> 
+  <button class="speak-btn" onclick="speak(event,'Birth Certificate')">🔊 Speak</button> </div> 
+  <div class="card" onclick="go('death')"> <h3 id="deathTitle">Death Certificate</h3> 
+    <p class="desc" id="deathDesc"> Register a death and obtain official death certificate records for legal purposes. </p> 
+    <button class="speak-btn" onclick="speak(event,'Death Certificate')">🔊 Speak</button> </div> <div class="card" onclick="go('ration')"> 
+      <h3 id="rationTitle">Ration Card</h3> <p class="desc" id="rationDesc"> Apply for new ration card, update details or check eligibility for subsidized food schemes. </p> <button class="speak-btn" onclick="speak(event,'Ration Card')">🔊 Speak</button> </div> <div class="card" onclick="go('aadhar')"> <h3 id="aadharTitle">Aadhaar Update</h3> <p class="desc" id="aadharDesc"> Update your Aadhaar details like name, address, or mobile number easily online. </p> <button class="speak-btn" onclick="speak(event,'Aadhaar Update')">🔊 Speak</button> </div> <div class="card" onclick="go('pension')"> <h3 id="pensionTitle">Pension Scheme</h3> <p class="desc" id="pensionDesc"> Apply for government pension schemes for senior citizens, widows, and disabled persons. </p> <button class="speak-btn" onclick="speak(event,'Pension Scheme')">🔊 Speak</button> </div> <div class="card" onclick="go('income')"> <h3 id="incomeTitle">Income Certificate</h3> <p class="desc" id="incomeDesc"> Request an official income certificate required for education, loans, and welfare schemes. </p> <button class="speak-btn" onclick="speak(event,'Income Certificate')">🔊 Speak</button> </div> <div class="card" onclick="go('community')"> <h3 id="communityTitle">Community Certificate</h3> <p class="desc" id="communityDesc"> Apply for caste/community certificate for reservation and government benefits. </p> <button class="speak-btn" onclick="speak(event,'Community Certificate')">🔊 Speak</button> </div> <div class="card" onclick="go('residence')"> <h3 id="residenceTitle">Residence Certificate</h3> <p class="desc" id="residenceDesc"> Get proof of residence certificate required for official and legal documentation. </p> <button class="speak-btn" onclick="speak(event,'Residence Certificate')">🔊 Speak</button> </div> <div class="card" onclick="go('voter')"> <h3 id="voterTitle">Voter ID Services</h3> <p class="desc" id="voterDesc"> Register, update or check your voter ID details and participate in elections. </p> <button class="speak-btn" onclick="speak(event,'Voter ID Services')">🔊 Speak</button> </div> <div class="card" onclick="go('driving')"> <h3 id="drivingTitle">Driving License</h3> <p class="desc" id="drivingDesc"> Apply for new driving license, renew existing one or check driving test status. </p> <button class="speak-btn" onclick="speak(event,'Driving License Services')">🔊 Speak</button> </div> <div class="card" onclick="go('health')"> <h3 id="healthTitle">Health Scheme</h3> <p class="desc" id="healthDesc"> Access government health insurance and medical assistance schemes for citizens. </p> <button class="speak-btn" onclick="speak(event,'Health Scheme')">🔊 Speak</button> </div> <div class="card" onclick="go('agriculture')"> <h3 id="agriTitle">Agricultural Schemes</h3> <p class="desc" id="agriDesc"> Explore subsidies, loans, and support programs for farmers and agriculture. </p> <button class="speak-btn" onclick="speak(event,'Agricultural Schemes')">🔊 Speak</button> </div> <div class="card" onclick="go('scholarship')"> <h3 id="scholarTitle">Scholarship</h3> <p class="desc" id="scholarDesc"> Apply for educational scholarships and financial assistance for students. </p> <button class="speak-btn" onclick="speak(event,'Scholarship')">🔊 Speak</button> </div> <div class="card" onclick="go('electricity')"> <h3 id="electricTitle">Electricity Services</h3> <p class="desc" id="electricDesc"> Pay electricity bills, check usage and manage electricity connections. </p> <button class="speak-btn" onclick="speak(event,'Electricity Services')">🔊 Speak</button> </div> 
+<div class="card" onclick="go('water')"> <h3 id="waterTitle">Water Supply</h3> <p class="desc" id="waterDesc"> Pay water bills and access municipal water supply services easily. </p> <button class="speak-btn" onclick="speak(event,'Water Supply Services')">🔊 Speak</button> </div> </div>
+
+<footer>
+  © 2026 Citizen Kiosk
+</footer>
+
+
+
+<script>
+
+  if(localStorage.getItem("isLoggedIn") !== "true"){
+  window.location.href = "login.html";
+}
+
+/* ✅ PROTECT DASHBOARD */
+if(localStorage.getItem("isLoggedIn") !== "true"){
+  window.location.href = "login.html";
+}
+
+/* ✅ LOAD USER EMAIL AFTER PAGE LOAD */
+window.onload = function(){
+  const email = localStorage.getItem("userEmail");
+  if(email && document.getElementById("userEmail")){
+    document.getElementById("userEmail").innerText = email;
+  }
+}
+
+/* NAVIGATION */
+function go(page){
+  window.location.href = "frontend/" + page + ".html";
+}
+/* LOGOUT */
+function logout(){
+  localStorage.removeItem("isLoggedIn");
+  localStorage.removeItem("userEmail");
+  window.location.href = "login.html";
+}
+
+/* SPEAK FUNCTION */
+function speak(event, text){
+  event.stopPropagation();
+
+  const lang = document.getElementById("lang").value;
+
+  const tamilMap = {
+    "Birth Certificate":"பிறப்பு சான்றிதழ்",
+    "Death Certificate":"இறப்பு சான்றிதழ்",
+    "Ration Card":"ரேஷன் கார்டு",
+    "Aadhaar Update":"ஆதார் திருத்தம்",
+    "Pension Scheme":"ஓய்வூதிய திட்டம்",
+    "Income Certificate":"வருமான சான்றிதழ்",
+    "Community Certificate":"சாதி சான்றிதழ்",
+    "Residence Certificate":"வசிப்பிடம் சான்றிதழ்",
+    "Voter ID Services":"வாக்காளர் சேவைகள்",
+    "Driving License Services":"ஓட்டுநர் உரிமம்",
+    "Health Scheme":"ஆரோக்கிய திட்டம்",
+    "Agricultural Schemes":"விவசாய திட்டங்கள்",
+    "Scholarship":"படிப்பு உதவி",
+    "Electricity Services":"மின்சாரம் சேவைகள்",
+    "Water Supply Services":"தண்ணீர் சேவை"
+  };
+
+  let speechText = text;
+
+  if(lang === "ta-IN"){
+    speechText = tamilMap[text] || text;
+  }
+
+  speechSynthesis.cancel();
+  const speech = new SpeechSynthesisUtterance(speechText);
+  speech.lang = lang;
+  speechSynthesis.speak(speech);
+}
+
+/* VOICE COMMAND */
+function startVoiceCommand(){
+
+  const btn = document.getElementById("voiceCommandBtn");
+  btn.classList.add("active");
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition){
+    alert("Speech Recognition not supported");
+    btn.classList.remove("active");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = document.getElementById("lang").value;
+
+  recognition.start();
+
+  recognition.onresult = (event) => {
+    const text = event.results[0][0].transcript.toLowerCase();
+    processCommand(text);
+    btn.classList.remove("active");
+  };
+
+  recognition.onerror = () => btn.classList.remove("active");
+  recognition.onend = () => btn.classList.remove("active");
+}
+
+/* LANGUAGE DATA */
+const data = {
+  en: {
+    logo: "KIOSK",
+    selectService: "Select Service",
+
+    birthTitle: "Birth Certificate",
+    birthDesc: "Apply and download birth certificate from government records.",
+
+    deathTitle: "Death Certificate",
+    deathDesc: "Register death and get official certificate.",
+
+    rationTitle: "Ration Card",
+    rationDesc: "Apply or update ration card for public distribution.",
+
+    aadharTitle: "Aadhaar Update",
+    aadharDesc: "Update Aadhaar details like address or mobile.",
+
+    pensionTitle: "Pension Scheme",
+    pensionDesc: "Apply for pension schemes for eligible citizens.",
+
+    incomeTitle: "Income Certificate",
+    incomeDesc: "Get income certificate for education and benefits.",
+
+    communityTitle: "Community Certificate",
+    communityDesc: "Apply for caste/community certificate.",
+
+    residenceTitle: "Residence Certificate",
+    residenceDesc: "Proof of residence for official use.",
+
+    voterTitle: "Voter ID Services",
+    voterDesc: "Register and manage voter ID details.",
+
+    drivingTitle: "Driving License",
+    drivingDesc: "Apply or renew driving license.",
+
+    healthTitle: "Health Scheme",
+    healthDesc: "Government health insurance services.",
+
+    agriTitle: "Agricultural Schemes",
+    agriDesc: "Support programs for farmers.",
+
+    scholarTitle: "Scholarship",
+    scholarDesc: "Apply for education financial support.",
+
+    electricTitle: "Electricity Services",
+    electricDesc: "Pay electricity bills and manage services.",
+
+    waterTitle: "Water Supply",
+    waterDesc: "Access water supply and billing services."
+  },
+
+  ta: {
+    logo: "கியாஸ்க்",
+    selectService: "சேவையை தேர்வு செய்யவும்",
+
+    birthTitle: "பிறப்பு சான்றிதழ்",
+    birthDesc: "பிறப்பு சான்றிதழ் பெற விண்ணப்பிக்கவும்.",
+
+    deathTitle: "இறப்பு சான்றிதழ்",
+    deathDesc: "இறப்பு பதிவு செய்து சான்றிதழ் பெறவும்.",
+
+    rationTitle: "ரேஷன் கார்டு",
+    rationDesc: "ரேஷன் கார்டு விண்ணப்பிக்க அல்லது புதுப்பிக்க.",
+
+    aadharTitle: "ஆதார் திருத்தம்",
+    aadharDesc: "ஆதார் விவரங்களை புதுப்பிக்கவும்.",
+
+    pensionTitle: "ஓய்வூதிய திட்டம்",
+    pensionDesc: "ஓய்வூதியம் பெற விண்ணப்பிக்கவும்.",
+
+    incomeTitle: "வருமான சான்றிதழ்",
+    incomeDesc: "வருமான சான்றிதழ் பெற விண்ணப்பிக்கவும்.",
+
+    communityTitle: "சாதி சான்றிதழ்",
+    communityDesc: "சாதி சான்றிதழ் பெற விண்ணப்பிக்கவும்.",
+
+    residenceTitle: "வசிப்பிடம் சான்றிதழ்",
+    residenceDesc: "முகவரி சான்றிதழ் பெற.",
+
+    voterTitle: "வாக்காளர் சேவைகள்",
+    voterDesc: "வாக்காளர் அட்டை பதிவு மற்றும் புதுப்பிப்பு.",
+
+    drivingTitle: "ஓட்டுநர் உரிமம்",
+    drivingDesc: "லைசன்ஸ் விண்ணப்பிக்க அல்லது புதுப்பிக்க.",
+
+    healthTitle: "ஆரோக்கிய திட்டம்",
+    healthDesc: "அரசு மருத்துவ காப்பீடு.",
+
+    agriTitle: "விவசாய திட்டங்கள்",
+    agriDesc: "விவசாய உதவி திட்டங்கள்.",
+
+    scholarTitle: "படிப்பு உதவி",
+    scholarDesc: "கல்வி உதவி பெற விண்ணப்பிக்கவும்.",
+
+    electricTitle: "மின்சாரம் சேவை",
+    electricDesc: "மின்சாரம் கட்டணம் செலுத்தவும்.",
+
+    waterTitle: "தண்ணீர் சேவை",
+    waterDesc: "தண்ணீர் சேவைகள் மற்றும் கட்டணம்."
+  }
+};
+
+/* LANGUAGE CHANGE */
+function changeLanguage(){
+
+  const lang = document.getElementById("lang").value;
+  const selected = (lang === "ta-IN") ? data.ta : data.en;
+
+  // SAFE UPDATE (no crash)
+  function setText(id, value){
+    const el = document.getElementById(id);
+    if(el) el.innerText = value;
+  }
+
+  setText("logoText", selected.logo);
+  setText("selectService", selected.selectService);
+
+  setText("birthTitle", selected.birthTitle);
+  setText("birthDesc", selected.birthDesc);
+
+  setText("deathTitle", selected.deathTitle);
+  setText("deathDesc", selected.deathDesc);
+
+  setText("rationTitle", selected.rationTitle);
+  setText("rationDesc", selected.rationDesc);
+
+  setText("aadharTitle", selected.aadharTitle);
+  setText("aadharDesc", selected.aadharDesc);
+
+  setText("pensionTitle", selected.pensionTitle);
+  setText("pensionDesc", selected.pensionDesc);
+
+  setText("incomeTitle", selected.incomeTitle);
+  setText("incomeDesc", selected.incomeDesc);
+
+  setText("communityTitle", selected.communityTitle);
+  setText("communityDesc", selected.communityDesc);
+
+  setText("residenceTitle", selected.residenceTitle);
+  setText("residenceDesc", selected.residenceDesc);
+
+  setText("voterTitle", selected.voterTitle);
+  setText("voterDesc", selected.voterDesc);
+
+  setText("drivingTitle", selected.drivingTitle);
+  setText("drivingDesc", selected.drivingDesc);
+
+  setText("healthTitle", selected.healthTitle);
+  setText("healthDesc", selected.healthDesc);
+
+  setText("agriTitle", selected.agriTitle);
+  setText("agriDesc", selected.agriDesc);
+
+  setText("scholarTitle", selected.scholarTitle);
+  setText("scholarDesc", selected.scholarDesc);
+
+  setText("electricTitle", selected.electricTitle);
+  setText("electricDesc", selected.electricDesc);
+
+  setText("waterTitle", selected.waterTitle);
+  setText("waterDesc", selected.waterDesc);
+}
+
+/* COMMAND PROCESS */
+function processCommand(text){
+
+  const commands = {
+    birth: ["birth", "பிறப்பு"],
+    death: ["death", "இறப்பு"],
+    ration: ["ration", "ரேஷன்"],
+    aadhar: ["aadhar", "ஆதார்"],
+    pension: ["pension", "ஓய்வூதியம்"],
+    income: ["income", "வருமானம்"],
+    community: ["community", "சாதி"],
+    residence: ["residence", "வசிப்பு"],
+    voter: ["voter", "வாக்காளர்"],
+    driving: ["driving", "ஓட்டுநர்"],
+    health: ["health", "ஆரோக்கிய"],
+    agriculture: ["agriculture", "விவசாய"],
+    scholarship: ["scholarship", "படிப்பு"],
+    electricity: ["electricity", "மின்சாரம்"],
+    water: ["water", "தண்ணீர்"]
+  };
+
+  for (let key in commands){
+    for (let word of commands[key]){
+      if(text.includes(word)){
+        go(key);
+        return;
+      }
+    }
+  }
+
+  alert("Command not recognized");
+}
+
+</script>
+</body>
+</html>

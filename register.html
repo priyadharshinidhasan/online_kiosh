@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Kiosk Register</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    .container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* LEFT SIDE */
+    .left {
+      width: 50%;
+      background: linear-gradient(135deg, #064e3b, #047857);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+
+    .left h1 {
+      font-size: 40px;
+      margin-bottom: 10px;
+    }
+
+    /* RIGHT SIDE */
+    .right {
+      width: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #f9fafb;
+    }
+
+    .register-box {
+      width: 320px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .register-box h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #064e3b;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #047857;
+    }
+
+    .link {
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    .link a {
+      color: #064e3b;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    #msg {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 14px;
+    }
+  </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- LEFT -->
+  <div class="left">
+    <h1>Citizen Kiosk</h1>
+    <p>Government Services Portal</p>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="register-box">
+
+      <h2>Register</h2>
+
+      <input type="text" id="name" placeholder="Full Name">
+      <input type="email" id="email" placeholder="Email">
+      <input type="password" id="password" placeholder="Password">
+
+      <button onclick="register()">Register</button>
+
+      <p id="msg"></p>
+
+      <div class="link">
+        Already have account? 
+        <a href="login.html">Login</a>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+function register(){
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const msg = document.getElementById("msg");
+
+  // Clear message
+  msg.innerText = "";
+
+  // Validation
+  if(!name || !email || !password){
+    msg.style.color = "red";
+    msg.innerText = "Please fill all fields";
+    return;
+  }
+
+  if(password.length < 4){
+    msg.style.color = "red";
+    msg.innerText = "Password must be at least 4 characters";
+    return;
+  }
+
+  // API Call
+  fetch("http://localhost:3000/register", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      name: name,
+      email: email,
+      password: password
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    console.log(data);
+
+    if(data.success){
+      msg.style.color = "green";
+      msg.innerText = "Registration successful 🎉";
+
+      // Redirect after success
+      setTimeout(() => {
+        window.location.href = "index.html";
+      }, 1000);
+
+    } else {
+      msg.style.color = "red";
+      msg.innerText = data.message || "Registration failed";
+    }
+  })
+  .catch(err => {
+    console.error(err);
+    msg.style.color = "red";
+    msg.innerText = "Server error (check backend)";
+  });
+}
+</script>
+
+</body>
+</html>

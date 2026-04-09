@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Death Certificate</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f3f4f6;
+    }
+
+    header {
+      background: #064e3b;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 24px;
+      position: relative;
+    }
+
+    #lang {
+      position: absolute;
+      right: 20px;
+      top: 15px;
+      padding: 5px;
+    }
+
+    .container {
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      margin-top: 20px;
+      border-radius: 10px;
+    }
+
+    .hero-img {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    h2 {
+      margin-top: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      font-size: 16px;
+    }
+
+    .doc {
+      margin: 15px 0;
+      line-height: 1.6;
+    }
+
+    
+    .voice-btn {
+  margin-left: 80%;
+  padding: 10px 50px;   /* size increase */
+  font-size: 22px;      /* icon bigger */
+  cursor: pointer;
+  background-color: #064e3b; /* green */
+  color: white;
+  border: none;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+    .voice-btn:hover {
+      background: #047857;
+    }
+
+    button.submit {
+      width: 100%;
+      padding: 12px;
+      background: #064e3b;
+      color: white;
+      border: none;
+      font-size: 18px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .success {
+      color: green;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <span id="title">Death Certificate Service</span>
+
+  <select id="lang" onchange="changeLanguage()">
+    <option value="en">English</option>
+    <option value="ta">தமிழ்</option>
+  </select>
+</header>
+
+<div class="container">
+
+  <!-- IMAGE -->
+  <img src="images/death.jpeg" class="hero-img">
+
+  <!-- DESCRIPTION -->
+  <h2 id="aboutTitle">About Service</h2>
+  <p id="aboutDesc"></p>
+
+  <!-- FORM -->
+  <h2 id="detailsTitle">Enter Details</h2>
+
+  <input type="text" placeholder="Deceased Name">
+  <input type="text" placeholder="Relative Name">
+  <input type="date">
+  <input type="text" placeholder="Place of Death">
+  <input type="email" placeholder="Email">
+
+  <!-- DOCUMENTS -->
+  <h2 id="docTitle">Upload Required Documents</h2>
+
+  <div class="doc">
+    <h3 id="doc1Title">Hospital Certificate</h3>
+    <p id="doc1Desc"></p>
+    <button class="voice-btn" onclick="speakDoc('doc1')">🔊</button>
+    <input type="file">
+  </div>
+
+  <div class="doc">
+    <h3 id="doc2Title">Applicant ID Proof</h3>
+    <p id="doc2Desc"></p>
+    <button class="voice-btn" onclick="speakDoc('doc2')">🔊</button>
+    <input type="file">
+  </div>
+
+  <div class="doc">
+    <h3 id="doc3Title">Address Proof</h3>
+    <p id="doc3Desc"></p>
+    <button class="voice-btn" onclick="speakDoc('doc3')">🔊</button>
+    <input type="file">
+  </div>
+
+  <button class="submit" onclick="submitForm()">Submit</button>
+
+  <p id="msg" class="success"></p>
+
+</div>
+
+<script>
+
+// ================= DATA =================
+
+const data = {
+  en: {
+    title: "Death Certificate Service",
+    aboutTitle: "About Service",
+    aboutDesc: "The Death Certificate is an official document issued by the government confirming a person's death. It is required for legal purposes such as property transfer, insurance claims, and pension closure. This kiosk allows easy and fast application submission.",
+    detailsTitle: "Enter Details",
+    docTitle: "Upload Required Documents",
+
+    doc1Title: "Hospital Certificate",
+    doc1Desc: "Issued by hospital confirming death.\nIncludes date and cause of death.\nMust be official record.",
+
+    doc2Title: "Applicant ID Proof",
+    doc2Desc: "ID proof of applicant required.\nAadhaar or voter ID accepted.\nMust be valid.",
+
+    doc3Title: "Address Proof",
+    doc3Desc: "Proof of residence.\nCan be EB bill or ration card.\nMust match details.",
+
+    success: "Application submitted! Certificate will be emailed within 2 days."
+  },
+
+  ta: {
+    title: "இறப்பு சான்றிதழ் சேவை",
+    aboutTitle: "சேவை பற்றி",
+    aboutDesc: "இறப்பு சான்றிதழ் ஒரு அரசு ஆவணம் ஆகும். இது சட்ட மற்றும் நிதி செயல்பாடுகளுக்கு தேவையானது.",
+    detailsTitle: "விவரங்களை உள்ளிடவும்",
+    docTitle: "தேவையான ஆவணங்கள்",
+
+    doc1Title: "மருத்துவமனை சான்று",
+    doc1Desc: "மருத்துவமனை வழங்கிய ஆவணம்.\nஇறப்பு தேதி மற்றும் காரணம்.\nஅதிகாரப்பூர்வம் அவசியம்.",
+
+    doc2Title: "அடையாள அட்டை",
+    doc2Desc: "விண்ணப்பதாரர் அடையாளம்.\nஆதார் அல்லது வாக்காளர் அட்டை.\nசெல்லுபடியாக இருக்க வேண்டும்.",
+
+    doc3Title: "முகவரி சான்று",
+    doc3Desc: "வசிப்பிடம் சான்று.\nEB பில் அல்லது ரேஷன் கார்டு.\nவிவரம் பொருந்த வேண்டும்.",
+
+    success: "விண்ணப்பம் சமர்ப்பிக்கப்பட்டது! 2 நாட்களில் மின்னஞ்சல் அனுப்பப்படும்."
+  }
+};
+
+
+// ================= LANGUAGE =================
+
+function changeLanguage(){
+  const lang = document.getElementById("lang").value;
+  const t = data[lang];
+
+  document.getElementById("title").innerText = t.title;
+  document.getElementById("aboutTitle").innerText = t.aboutTitle;
+  document.getElementById("aboutDesc").innerText = t.aboutDesc;
+  document.getElementById("detailsTitle").innerText = t.detailsTitle;
+  document.getElementById("docTitle").innerText = t.docTitle;
+
+  document.getElementById("doc1Title").innerText = t.doc1Title;
+  document.getElementById("doc1Desc").innerText = t.doc1Desc;
+
+  document.getElementById("doc2Title").innerText = t.doc2Title;
+  document.getElementById("doc2Desc").innerText = t.doc2Desc;
+
+  document.getElementById("doc3Title").innerText = t.doc3Title;
+  document.getElementById("doc3Desc").innerText = t.doc3Desc;
+}
+
+
+// ================= VOICE =================
+
+function speakDoc(doc){
+  const lang = document.getElementById("lang").value === "ta" ? "ta-IN" : "en-IN";
+
+  let text = "";
+
+  if(doc === "doc1"){
+    text = document.getElementById("doc1Title").innerText + ". " +
+           document.getElementById("doc1Desc").innerText;
+  }
+
+  if(doc === "doc2"){
+    text = document.getElementById("doc2Title").innerText + ". " +
+           document.getElementById("doc2Desc").innerText;
+  }
+
+  if(doc === "doc3"){
+    text = document.getElementById("doc3Title").innerText + ". " +
+           document.getElementById("doc3Desc").innerText;
+  }
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = lang;
+
+  speechSynthesis.speak(speech);
+}
+
+
+// ================= SUBMIT =================
+
+function submitForm(){
+  const lang = document.getElementById("lang").value;
+  document.getElementById("msg").innerText = data[lang].success;
+}
+
+changeLanguage();
+
+</script>
+
+</body>
+</html>

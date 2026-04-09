@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pension Scheme</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f3f4f6;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #064e3b;
+      color: white;
+      padding: 15px 20px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .header-right {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    #lang {
+      padding: 6px;
+    }
+
+    .logout-btn {
+      background: white;
+      color: #064e3b;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 850px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      margin-top: 20px;
+      border-radius: 10px;
+    }
+
+    .hero-img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    h2, h3 {
+      margin-top: 15px;
+    }
+
+    p {
+      line-height: 1.6;
+      white-space: pre-line;
+      margin-bottom: 10px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+    }
+
+    .doc {
+      margin: 15px 0;
+    }
+
+       .voice-btn {
+  margin-left: 80%;
+  padding: 10px 50px;   /* size increase */
+  font-size: 22px;      /* icon bigger */
+  cursor: pointer;
+  background-color: #064e3b; /* green */
+  color: white;
+  border: none;
+  border-radius: 8px;
+  transition: 0.3s;
+}
+
+    .voice-btn:hover {
+      background: #047857;
+    }
+
+    .submit {
+      width: 100%;
+      padding: 12px;
+      background: #064e3b;
+      color: white;
+      border: none;
+      font-size: 18px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .success {
+      color: green;
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo" id="logoText">KIOSK</div>
+
+  <div class="header-right">
+    <select id="lang" onchange="changeLanguage()">
+      <option value="en">English</option>
+      <option value="ta">தமிழ்</option>
+    </select>
+
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="container">
+
+  <h2 id="title">Pension Scheme</h2>
+
+  <img src="images/pension.jpg" class="hero-img">
+
+  <h3 id="aboutTitle">About Service</h3>
+  <p id="aboutDesc"></p>
+
+  <h3 id="detailsTitle">Enter Details</h3>
+
+  <input type="text" placeholder="Full Name">
+  <input type="number" placeholder="Age">
+  <input type="text" placeholder="Address">
+  <input type="text" placeholder="Aadhaar Number">
+
+  <h3 id="docTitle">Upload Required Documents</h3>
+
+  <!-- DOC 1 -->
+  <div class="doc">
+    <h4 id="doc1Title"></h4>
+    <p id="doc1Desc"></p>
+    <button class="voice-btn" onclick="speakDoc('doc1')">🔊</button>
+    <input type="file">
+  </div>
+
+  <!-- DOC 2 -->
+  <div class="doc">
+    <h4 id="doc2Title"></h4>
+    <p id="doc2Desc"></p>
+    <button class="voice-btn" onclick="speakDoc('doc2')">🔊</button>
+    <input type="file">
+  </div>
+
+  <!-- DOC 3 -->
+  <div class="doc">
+    <h4 id="doc3Title"></h4>
+    <p id="doc3Desc"></p>
+    <button class="voice-btn" onclick="speakDoc('doc3')">🔊</button>
+    <input type="file">
+  </div>
+
+  <button class="submit" onclick="submitForm()">Submit</button>
+
+  <p id="msg" class="success"></p>
+
+</div>
+
+<script>
+
+const data = {
+  en: {
+    logo: "KIOSK",
+    title: "Pension Scheme",
+    aboutTitle: "About Service",
+    aboutDesc: "The pension scheme provides financial support to elderly citizens.\nIt ensures a stable monthly income after retirement.\nEligible citizens will receive benefits within a few days after approval.",
+    detailsTitle: "Enter Details",
+    docTitle: "Upload Required Documents",
+
+    doc1Title: "Aadhaar Card",
+    doc1Desc: "Upload Aadhaar copy.\nMust be clear.\nDetails visible.",
+
+    doc2Title: "Age Proof",
+    doc2Desc: "Birth certificate or school record.\nMust confirm age.\nValid document required.",
+
+    doc3Title: "Bank Passbook",
+    doc3Desc: "Upload bank passbook copy.\nAccount details must be clear.\nUsed for pension transfer.",
+
+    success: "Pension request submitted successfully!"
+  },
+
+  ta: {
+    logo: "கியாஸ்க்",
+    title: "ஓய்வூதிய திட்டம்",
+    aboutTitle: "சேவை பற்றி",
+    aboutDesc: "இந்த திட்டம் மூத்த குடிமக்களுக்கு மாதாந்திர வருமான உதவி வழங்குகிறது.\nஓய்வுபெற்ற பிறகு நிதி பாதுகாப்பு கிடைக்கும்.\nஅங்கீகாரம் பெற்ற பிறகு சில நாட்களில் நன்மைகள் கிடைக்கும்.",
+    detailsTitle: "விவரங்களை உள்ளிடவும்",
+    docTitle: "தேவையான ஆவணங்கள்",
+
+    doc1Title: "ஆதார் அட்டை",
+    doc1Desc: "ஆதார் நகல் பதிவேற்றவும்.\nதெளிவாக இருக்க வேண்டும்.\nவிவரங்கள் தென்பட வேண்டும்.",
+
+    doc2Title: "வயது சான்று",
+    doc2Desc: "பிறப்பு சான்று அல்லது பள்ளி பதிவு.\nவயது உறுதி செய்ய வேண்டும்.\nசெல்லுபடியாக இருக்க வேண்டும்.",
+
+    doc3Title: "வங்கி புத்தகம்",
+    doc3Desc: "வங்கி பாஸ்புக் நகல்.\nகணக்கு விவரங்கள் தெளிவாக.\nபணம் அனுப்ப பயன்படுத்தப்படும்.",
+
+    success: "ஓய்வூதிய விண்ணப்பம் வெற்றிகரமாக சமர்ப்பிக்கப்பட்டது!"
+  }
+};
+
+// LANGUAGE CHANGE
+function changeLanguage(){
+  const lang = document.getElementById("lang").value;
+  const t = data[lang];
+
+  document.getElementById("logoText").innerText = t.logo;
+  document.getElementById("title").innerText = t.title;
+  document.getElementById("aboutTitle").innerText = t.aboutTitle;
+  document.getElementById("aboutDesc").innerText = t.aboutDesc;
+  document.getElementById("detailsTitle").innerText = t.detailsTitle;
+  document.getElementById("docTitle").innerText = t.docTitle;
+
+  document.getElementById("doc1Title").innerText = t.doc1Title;
+  document.getElementById("doc1Desc").innerText = t.doc1Desc;
+
+  document.getElementById("doc2Title").innerText = t.doc2Title;
+  document.getElementById("doc2Desc").innerText = t.doc2Desc;
+
+  document.getElementById("doc3Title").innerText = t.doc3Title;
+  document.getElementById("doc3Desc").innerText = t.doc3Desc;
+}
+
+// VOICE
+function speakDoc(doc){
+  const lang = document.getElementById("lang").value === "ta" ? "ta-IN" : "en-IN";
+
+  let text = document.getElementById(doc+"Title").innerText + ". " +
+             document.getElementById(doc+"Desc").innerText;
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = lang;
+
+  speechSynthesis.speak(speech);
+}
+
+// SUBMIT
+function submitForm(){
+  const lang = document.getElementById("lang").value;
+  document.getElementById("msg").innerText = data[lang].success;
+}
+
+// LOGOUT
+function logout(){
+  window.location.href = "login.html";
+}
+
+changeLanguage();
+
+</script>
+
+</body>
+</html>
